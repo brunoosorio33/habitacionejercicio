@@ -1,37 +1,64 @@
-import { StateEffectPanell } from "./components/level1/StateEffectPanell";
-import { ChameleonButton } from "./components/level2/ChameleonButton";
-import { InteractiveSquare } from "./components/level2/InteractiveSquare";
-import { InteractiveClickList } from "./components/level3/InteractiveClickList";
-import { ScaleHoverList } from "./components/level3/ScaleHoverList";
+import { useState } from "react";
+import { habitaciones } from "./data/MockListsHabitacion";
+import { SmartHomePanel } from "./components/level1/SmartHomePanel";
+import { MasterLightButton } from "./components/level2/MasterLightButton";
+import { InteractiveAlarm } from "./components/level2/InteractiveAlarm";
+import { HabitacionList } from "./components/level3/HabitacionList";
 
 export function App() {
-  return (
-    <main className="min-h-screen bg-slate-950 px-6 py-10 text-slate-100">
-      <div className="mx-auto max-w-5xl space-y-8">
-        <header>
-          <h1 className="text-3xl font-extrabold text-white">
-            Laboratorio: Hooks y Eventos en React + TS
-          </h1>
-          <p className="mt-1 text-slate-400">
-            Arquitectura Clean Code dividida en tipos, datos y componentes por
-            nivel
-          </p>
-        </header>
-        {/* Nivel 1: sincroniza el estado de reaxt con el titulo del ,navegador */}
-        <StateEffectPanell />
-        {/* Nivel 2: Ejemplos de estado local y eventos del puntero */}
-        <section className="grid gap-6 md:grid-cols-2">
-          <ChameleonButton />
-          <InteractiveSquare />
-        </section>
-        {/* Nivel 3: Recorrer datos para representar listas interactivas */}
-        <section className="grid gap-6 md:grid-cols-3">
-          <InteractiveClickList />
-          <ScaleHoverList />
-        </section>
-      </div>
-    </main>
-  );
+    const [listaHabitaciones, setListaHabitaciones] = useState(habitaciones);
+
+    const encendidas = listaHabitaciones.filter(
+        (habitacion) => habitacion.encendida
+    ).length;
+
+    const todasEncendidas = encendidas === listaHabitaciones.length;
+
+    const cambiarLuces = () => {
+        setListaHabitaciones(
+            listaHabitaciones.map((habitacion) => ({...habitacion, encendida: !todasEncendidas
+            }))
+        );
+    };
+
+const cambiarHabitacion = (id: number) => {
+        setListaHabitaciones(
+            listaHabitaciones.map((habitacion) =>
+                habitacion.id === id
+                    ? { ...habitacion, encendida: !habitacion.encendida }
+                    : habitacion
+            )
+        );
+    };
+
+    return (
+        <main className="min-h-screen bg-slate-950 px-6 py-10">
+            <div className="mx-auto max-w-5xl space-y-8">
+
+                <header>
+                    <h1 className="text-3xl font-extrabold text-white">SmartHome Mini</h1>
+                    <p className="mt-2 text-slate-400">Panel de control inteligente para tu vivienda</p>
+                </header>
+                <SmartHomePanel encendidas={encendidas} />
+                <section className="grid gap-6 md:grid-cols-2">
+                    <div className="bg-white p-6 rounded-xl shadow-lg">
+                        <h2 className="text-xl font-bold text-emerald-800 mb-4">Control de iluminación</h2>
+
+                        <MasterLightButton
+                            todasEncendidas={todasEncendidas}
+                            onToggle={cambiarLuces} />
+                    </div>
+
+                    <InteractiveAlarm />
+                </section>
+
+                <HabitacionList
+                    habitaciones={listaHabitaciones}
+                    onToggle={cambiarHabitacion} />
+
+            </div>
+        </main>
+    );
 }
 
 export default App;
